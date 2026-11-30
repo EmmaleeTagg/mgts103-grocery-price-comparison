@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A comparison of regular prices for an 11-item grocery basket at two Edmonton stores, collected November 30, 2026.">
+  <title>Edmonton Grocery Basket Comparison | MGTS 103</title>
+  <style>
+    :root { --ink:#172b3a; --muted:#526474; --line:#d6e0e7; --paper:#f4f7f9; --blue:#145c86; --green:#277a56; --orange:#c46b2b; --pale:#e8f1f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:1040px; margin:0 auto; padding:28px 22px 60px; }
+    header { background:#123a56; color:white; padding:42px 38px; border-radius:18px; }
+    header p { max-width:720px; color:#e1edf4; margin:12px 0 0; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; font-weight:700; color:#b7d7e8; }
+    h1 { font-size:clamp(2rem,5vw,3.1rem); line-height:1.12; margin:.5rem 0; }
+    h2 { font-size:1.55rem; line-height:1.25; margin:0 0 12px; }
+    h3 { font-size:1.08rem; margin:20px 0 7px; }
+    .meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+    .pill { border:1px solid #7397ad; border-radius:999px; padding:5px 12px; font-size:.9rem; }
+    section { margin-top:22px; background:white; border:1px solid var(--line); border-radius:16px; padding:26px; box-shadow:0 3px 14px rgba(24,53,72,.04); }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0 6px; }
+    .card { background:var(--pale); border-radius:12px; padding:16px; }
+    .card span { display:block; font-size:.9rem; color:var(--muted); }
+    .card strong { display:block; font-size:1.65rem; line-height:1.2; margin-top:5px; }
+    .card.winner { background:#e8f3ed; }
+    .callout { border-left:5px solid var(--green); padding:12px 16px; background:#f0f7f3; margin:18px 0 0; }
+    .chart-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:14px; }
+    svg { display:block; max-width:100%; height:auto; }
+    .chart-wide { min-width:780px; }
+    .chart-label { fill:var(--ink); font:14px system-ui,sans-serif; }
+    .chart-small { fill:var(--muted); font:13px system-ui,sans-serif; }
+    .chart-title { fill:var(--ink); font:700 16px system-ui,sans-serif; }
+    .grid { stroke:#dce5eb; stroke-width:1; }
+    .axis { stroke:#627888; stroke-width:1.5; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:.96rem; }
+    th,td { padding:9px 11px; text-align:left; border-bottom:1px solid var(--line); }
+    th { background:#edf3f6; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .positive { color:#a1442e; font-weight:650; }
+    .negative { color:#176b49; font-weight:650; }
+    .muted { color:var(--muted); }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    a { color:#075d91; text-underline-offset:3px; }
+    footer { color:var(--muted); padding:22px 4px 0; font-size:.9rem; }
+    @media (max-width:680px) { main {padding:14px 12px 40px;} header {padding:28px 22px;} section {padding:20px 17px;} .cards {grid-template-columns:1fr;} .two-col {grid-template-columns:1fr;} body {font-size:16px;} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">MGTS 103 · Data visualization and decision analysis</div>
+    <h1>Which Edmonton store has the lower-cost grocery basket?</h1>
+    <p>A comparison of regular prices for 11 common items at No Frills and FreshCo. The figures describe these selected items, locations, and collection date.</p>
+    <div class="meta"><span class="pill">Edmonton, Alberta</span><span class="pill">November 30, 2026</span><span class="pill">11 grocery items</span></div>
+  </header>
+
+  <section aria-labelledby="finding">
+    <h2 id="finding">Finding at a glance</h2>
+    <div class="cards">
+      <div class="card winner"><span>Lower matched-basket total</span><strong>No Frills</strong></div>
+      <div class="card"><span>No Frills total</span><strong>$35.88</strong></div>
+      <div class="card"><span>FreshCo matched total</span><strong>$38.76</strong></div>
+    </div>
+    <p class="callout"><strong>No Frills was $2.88 lower, about 7.4% less than FreshCo,</strong> for the matched basket. FreshCo's bread was less expensive per 100 g after adjusting for package size.</p>
+  </section>
+
+  <section aria-labelledby="question">
+    <h2 id="question">Question and audience</h2>
+    <p>This comparison asks: <strong>Which two Edmonton grocery stores have the lower cost for a matched basket of common items?</strong> It is intended to help Edmonton shoppers compare the cost of selected groceries.</p>
+    <div class="two-col">
+      <div><h3>No Frills</h3><p>21546 92 Ave NW, Edmonton</p></div>
+      <div><h3>FreshCo</h3><p>1030 Webber Greens Dr NW, Edmonton</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="basket-chart">
+    <h2 id="basket-chart">Matched basket cost</h2>
+    <p>The FreshCo bread price was adjusted from a 570 g loaf to a 520 g equivalent to match the No Frills loaf.</p>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 760 390" role="img" aria-labelledby="basketTitle basketDesc">
+        <title id="basketTitle">Matched basket cost at No Frills and FreshCo</title>
+        <desc id="basketDesc">No Frills costs 35 dollars and 88 cents. FreshCo costs 38 dollars and 76 cents after adjusting the bread size. The vertical axis is basket cost in Canadian dollars and starts at zero.</desc>
+        <text x="380" y="28" text-anchor="middle" class="chart-title">Size-adjusted basket total (CAD)</text>
+        <line x1="90" y1="320" x2="710" y2="320" class="axis"/>
+        <line x1="90" y1="60" x2="90" y2="320" class="axis"/>
+        <g class="chart-small">
+          <line x1="90" y1="320" x2="710" y2="320" class="grid"/><text x="78" y="325" text-anchor="end">$0</text>
+          <line x1="90" y1="255" x2="710" y2="255" class="grid"/><text x="78" y="260" text-anchor="end">$10</text>
+          <line x1="90" y1="190" x2="710" y2="190" class="grid"/><text x="78" y="195" text-anchor="end">$20</text>
+          <line x1="90" y1="125" x2="710" y2="125" class="grid"/><text x="78" y="130" text-anchor="end">$30</text>
+          <line x1="90" y1="60" x2="710" y2="60" class="grid"/><text x="78" y="65" text-anchor="end">$40</text>
+        </g>
+        <text transform="translate(25 190) rotate(-90)" text-anchor="middle" class="chart-label">Basket Cost (CAD $)</text>
+        <rect x="220" y="86.8" width="150" height="233.2" rx="8" fill="#145c86"/>
+        <rect x="450" y="68.1" width="150" height="251.9" rx="8" fill="#c46b2b"/>
+        <text x="295" y="76" text-anchor="middle" class="chart-title">$35.88</text>
+        <text x="525" y="58" text-anchor="middle" class="chart-title">$38.76</text>
+        <text x="295" y="350" text-anchor="middle" class="chart-label">No Frills</text>
+        <text x="525" y="350" text-anchor="middle" class="chart-label">FreshCo</text>
+        <text x="380" y="378" text-anchor="middle" class="chart-small">Regular prices collected November 30, 2026</text>
+      </svg>
+    </div>
+    <p class="muted">For one full package of each item, FreshCo's total was $38.98. The matched total shown above is $38.76 because its bread is adjusted to 520 g.</p>
+  </section>
+
+  <section aria-labelledby="item-chart">
+    <h2 id="item-chart">Price difference by item</h2>
+    <p>Percent difference is calculated as (FreshCo unit price − No Frills unit price) ÷ No Frills unit price × 100. Positive values mean FreshCo cost more; negative values mean it cost less.</p>
+    <div class="chart-wrap">
+      <svg class="chart-wide" viewBox="0 0 960 520" role="img" aria-labelledby="itemTitle itemDesc">
+        <title id="itemTitle">FreshCo price difference by grocery item compared with No Frills</title>
+        <desc id="itemDesc">Column chart of percentage difference by item. Canned tomatoes have the largest positive difference at 79.3 percent. Bread is negative 9.5 percent, meaning FreshCo is cheaper per 100 grams.</desc>
+        <text x="500" y="26" text-anchor="middle" class="chart-title">FreshCo price difference vs. No Frills (%)</text>
+        <g class="chart-small">
+          <line x1="70" y1="65" x2="930" y2="65" class="grid"/><text x="60" y="70" text-anchor="end">80%</text>
+          <line x1="70" y1="125" x2="930" y2="125" class="grid"/><text x="60" y="130" text-anchor="end">60%</text>
+          <line x1="70" y1="185" x2="930" y2="185" class="grid"/><text x="60" y="190" text-anchor="end">40%</text>
+          <line x1="70" y1="245" x2="930" y2="245" class="grid"/><text x="60" y="250" text-anchor="end">20%</text>
+          <line x1="70" y1="305" x2="930" y2="305" stroke="#526474" stroke-width="2"/><text x="60" y="310" text-anchor="end">0%</text>
+          <line x1="70" y1="365" x2="930" y2="365" class="grid"/><text x="60" y="370" text-anchor="end">-20%</text>
+        </g>
+        <line x1="70" y1="65" x2="70" y2="365" class="axis"/>
+        <text transform="translate(20 215) rotate(-90)" text-anchor="middle" class="chart-label">FreshCo Price Difference vs. No Frills (%)</text>
+        <rect x="104" y="305" width="42" height="2" fill="#8da0ad"/><text x="125" y="296" text-anchor="middle" class="chart-small">0.0%</text>
+        <rect x="180" y="305" width="42" height="28.5" rx="3" fill="#277a56"/><text x="201" y="350" text-anchor="middle" class="chart-small">-9.5%</text>
+        <rect x="256" y="270.2" width="42" height="34.8" rx="3" fill="#c46b2b"/><text x="277" y="261" text-anchor="middle" class="chart-small">11.6%</text>
+        <rect x="332" y="305" width="42" height="2" fill="#8da0ad"/><text x="353" y="296" text-anchor="middle" class="chart-small">0.0%</text>
+        <rect x="408" y="305" width="42" height="2" fill="#8da0ad"/><text x="429" y="296" text-anchor="middle" class="chart-small">0.0%</text>
+        <rect x="484" y="273.4" width="42" height="31.6" rx="3" fill="#c46b2b"/><text x="505" y="264" text-anchor="middle" class="chart-small">10.5%</text>
+        <rect x="560" y="67.1" width="42" height="237.9" rx="3" fill="#c46b2b"/><text x="581" y="58" text-anchor="middle" class="chart-small">79.3%</text>
+        <rect x="636" y="264.4" width="42" height="40.6" rx="3" fill="#c46b2b"/><text x="657" y="255" text-anchor="middle" class="chart-small">13.5%</text>
+        <rect x="712" y="187.7" width="42" height="117.3" rx="3" fill="#c46b2b"/><text x="733" y="178" text-anchor="middle" class="chart-small">39.1%</text>
+        <rect x="788" y="287" width="42" height="18" rx="3" fill="#c46b2b"/><text x="809" y="278" text-anchor="middle" class="chart-small">6.0%</text>
+        <rect x="864" y="305" width="42" height="2" fill="#8da0ad"/><text x="885" y="296" text-anchor="middle" class="chart-small">0.0%</text>
+        <g class="chart-small">
+          <text transform="translate(125 390) rotate(48)" text-anchor="start">Eggs</text>
+          <text transform="translate(201 390) rotate(48)" text-anchor="start">Bread</text>
+          <text transform="translate(277 390) rotate(48)" text-anchor="start">Spaghetti</text>
+          <text transform="translate(353 390) rotate(48)" text-anchor="start">Milk</text>
+          <text transform="translate(429 390) rotate(48)" text-anchor="start">Ground beef</text>
+          <text transform="translate(505 390) rotate(48)" text-anchor="start">Eggnog</text>
+          <text transform="translate(581 390) rotate(48)" text-anchor="start">Canned tomatoes</text>
+          <text transform="translate(657 390) rotate(48)" text-anchor="start">Bananas</text>
+          <text transform="translate(733 390) rotate(48)" text-anchor="start">Cucumber</text>
+          <text transform="translate(809 390) rotate(48)" text-anchor="start">Salsa</text>
+          <text transform="translate(885 390) rotate(48)" text-anchor="start">Chips</text>
+        </g>
+        <text x="500" y="500" text-anchor="middle" class="chart-label">Grocery Item</text>
+      </svg>
+    </div>
+    <table>
+      <thead><tr><th>Item</th><th class="num">FreshCo difference</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>Eggs</td><td class="num">0.0%</td><td>Same price</td></tr>
+        <tr><td>Bread</td><td class="num negative">-9.5%</td><td>FreshCo lower per 100 g</td></tr>
+        <tr><td>Milk</td><td class="num">0.0%</td><td>Same price</td></tr>
+        <tr><td>Spaghetti</td><td class="num positive">11.6%</td><td>FreshCo higher</td></tr>
+        <tr><td>Ground beef</td><td class="num">0.0%</td><td>Same price</td></tr>
+        <tr><td>Eggnog</td><td class="num positive">10.5%</td><td>FreshCo higher</td></tr>
+        <tr><td>Canned tomatoes</td><td class="num positive">79.3%</td><td>Largest difference</td></tr>
+        <tr><td>Bananas</td><td class="num positive">13.5%</td><td>FreshCo higher</td></tr>
+        <tr><td>Cucumber</td><td class="num positive">39.1%</td><td>FreshCo higher</td></tr>
+        <tr><td>Salsa</td><td class="num positive">6.0%</td><td>FreshCo higher</td></tr>
+        <tr><td>Chips</td><td class="num">0.0%</td><td>Same price</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="recommendation">
+    <h2 id="recommendation">Recommendation</h2>
+    <p>For these 11 items at the selected locations and regular prices recorded on November 30, 2026, choose <strong>No Frills</strong> for the lower matched-basket total. FreshCo's bread has the lower price per 100 g, so shoppers buying bread alone may prefer that option.</p>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">Data and limitations</h2>
+    <ul>
+      <li>The comparison covers 11 selected items, one location for each chain, and one collection date.</li>
+      <li>Only regular prices are included; promotions, coupons, loyalty offers, delivery fees, and later price changes are excluded.</li>
+      <li>FreshCo's matched basket total includes an adjusted bread amount; its full 570 g package total for the basket was $38.98.</li>
+      <li>Products may differ in brand, package size, or quality, and a different shopping list may produce a different result.</li>
+    </ul>
+    <h3>Sources</h3>
+    <p><a href="https://www.nofrills.ca/en" rel="noopener noreferrer">No Frills</a> · <a href="https://www.freshco.com/" rel="noopener noreferrer">FreshCo</a></p>
+    <p class="muted">Regular prices recorded November 30, 2026. Confirm and state whether prices were gathered from online listings or in-store shelf labels before publishing.</p>
+  </section>
+
+  <footer>MGTS 103 grocery-price comparison · The findings describe this sample and are not a guarantee of future prices.</footer>
+</main>
+</body>
+</html>
